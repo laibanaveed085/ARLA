@@ -667,8 +667,9 @@
       overflow: hidden;
       padding: clamp(72px, 9vw, 112px) 0;
       background:
-        linear-gradient(90deg, rgba(8, 9, 9, .98) 0%, rgba(8, 9, 9, .88) 39%, rgba(8, 9, 9, .45) 72%, rgba(8, 9, 9, .3) 100%),
-        url("assets/menu/chicken-karahi.jpg") center 58% / cover no-repeat;
+        linear-gradient(90deg, rgba(8, 9, 9, .96) 0%, rgba(8, 9, 9, .84) 39%, rgba(8, 9, 9, .56) 72%, rgba(8, 9, 9, .44) 100%),
+        linear-gradient(0deg, rgba(8, 9, 9, .22), rgba(91, 56, 18, .12)),
+        url("assets/arla-restaurant-interior.jpg") center 58% / cover no-repeat;
       color: var(--cream);
     }
 
@@ -1432,7 +1433,7 @@
       .mobile-nav-panel a:hover,
       .mobile-nav-panel a:focus-visible { background: #252116; color: var(--gold-light); }
 
-      .hero { min-height: 580px; padding: 56px 0 64px; background-position: 58% center; }
+      .hero { min-height: 580px; padding: 56px 0 64px; background-position: center, center, 58% center; }
       .hero-layout, .about-grid, .menu-layout { grid-template-columns: 1fr; }
       .hero-layout { gap: 35px; }
       .hero h1 { max-width: 590px; font-size: clamp(3.15rem, 11vw, 5rem); }
