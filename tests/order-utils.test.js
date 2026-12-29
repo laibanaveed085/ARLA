@@ -126,7 +126,8 @@ test("the homepage hides the menu and routes Order Now to the ordering page", as
     assert.ok(!visibleText.toLowerCase().includes(item.name.toLowerCase()), `homepage does not show ${item.name}`);
     assert.ok(!visibleText.toLowerCase().includes(item.description.toLowerCase()), `homepage does not show the ${item.name} description`);
   }
-  assert.match(styles, /url\("assets\/menu\/chicken-karahi\.jpg"\)/);
+  assert.match(styles, /url\("assets\/arla-restaurant-interior\.jpg"\)/);
+  assert.ok((await readFile(new URL("../assets/arla-restaurant-interior.jpg", import.meta.url))).byteLength > 100_000);
   assert.doesNotMatch(html, /data-order-item=|id="checkout-form"|id="cart-list"/);
 });
 
