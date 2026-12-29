@@ -528,7 +528,6 @@
 
     @media (max-width: 900px) {
       .nav-links { gap: 15px; }
-      .nav-cta { display: none; }
       .dashboard-grid, .business-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
       .about-grid, .feature { grid-template-columns: 1fr; gap: 30px; }
       .feature-image { min-height: 330px; }
@@ -662,11 +661,14 @@
     .skip-link:focus { transform: translateY(0); }
 
     .hero {
+      display: flex;
+      min-height: min(720px, calc(100svh - 88px));
+      align-items: center;
       overflow: hidden;
-      padding: 62px 0 76px;
+      padding: clamp(72px, 9vw, 112px) 0;
       background:
-        radial-gradient(ellipse at 8% 0%, rgba(224, 180, 93, .1), transparent 38%),
-        var(--espresso);
+        linear-gradient(90deg, rgba(8, 9, 9, .98) 0%, rgba(8, 9, 9, .88) 39%, rgba(8, 9, 9, .45) 72%, rgba(8, 9, 9, .3) 100%),
+        url("assets/menu/chicken-karahi.jpg") center 58% / cover no-repeat;
       color: var(--cream);
     }
 
@@ -1371,7 +1373,6 @@
       .hero-layout { gap: 34px; }
       .hero h1 { font-size: clamp(3rem, 6.5vw, 4.5rem); }
       .nav-links { gap: 14px; font-size: .82rem; }
-      .nav-cta { display: none; }
       .gallery-grid { grid-template-rows: 200px 200px; }
       .events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -1381,6 +1382,7 @@
       .nav { min-height: 70px; }
       .brand-logo { width: 54px; height: 54px; }
       .nav-links { display: none; }
+      .nav-cta { display: none; }
       .mobile-nav { position: relative; display: block; margin-left: auto; }
 
       .mobile-nav summary {
@@ -1430,7 +1432,7 @@
       .mobile-nav-panel a:hover,
       .mobile-nav-panel a:focus-visible { background: #252116; color: var(--gold-light); }
 
-      .hero { padding: 56px 0 64px; }
+      .hero { min-height: 580px; padding: 56px 0 64px; background-position: 58% center; }
       .hero-layout, .about-grid, .menu-layout { grid-template-columns: 1fr; }
       .hero-layout { gap: 35px; }
       .hero h1 { max-width: 590px; font-size: clamp(3.15rem, 11vw, 5rem); }
