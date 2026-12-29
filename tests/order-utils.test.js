@@ -105,24 +105,29 @@ test("does not enable checkout until backend, staff, and tax configuration exist
   assert.ok(invalidRedirectUrl.paymentConfigurationIssues.includes("HTTPS public site URL"));
 });
 
-test("the homepage keeps only a featured menu preview and routes ordering separately", async () => {
+test("the homepage hides the menu and routes Order Now to the ordering page", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-  const featured = [...html.matchAll(/<article class="featured-card">([\s\S]*?)<\/article>/g)];
-  assert.equal(featured.length, 4);
-  assert.match(html, /href="menu\.html">Ready to Order\?/);
-  assert.doesNotMatch(html, /data-order-item=|id="checkout-form"|id="cart-list"/);
+  const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  const visibleText = html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
 
-  const featuredPrices = new Map(featured.map(([, markup]) => {
-    const name = markup.match(/<h3>([^<]+)<\/h3>/)?.[1];
-    const price = markup.match(/\$(\d+)\.(\d{2})/);
-    assert.ok(name);
-    assert.ok(price, `featured price exists for ${name}`);
-    return [name, Number(price[1]) * 100 + Number(price[2])];
-  }));
-  for (const item of menu.filter(({ id }) =>
-    ["chicken-biryani", "beef-pulao", "chicken-burger", "pasta"].includes(id))) {
-    assert.equal(featuredPrices.get(item.name), item.priceCents, item.name);
+  assert.match(html, /<title>ARLA Café \| Pakistani Hospitality in Gaithersburg<\/title>/);
+  assert.match(html, /href="menu\.html">Order Now/);
+  assert.match(html, /GOOD FOOD ♥ WARM HEARTS\./);
+  assert.match(html, /href="#about">About Us/);
+  assert.match(html, /href="#contact">Contact/);
+  assert.doesNotMatch(html, /featured-card|featured-grid|gallery-grid|gallery-item|id="gallery"/);
+  assert.doesNotMatch(html, /assets\/menu\//);
+  assert.doesNotMatch(visibleText, /\$\d+\.\d{2}/);
+  for (const item of menu) {
+    assert.ok(!visibleText.toLowerCase().includes(item.name.toLowerCase()), `homepage does not show ${item.name}`);
+    assert.ok(!visibleText.toLowerCase().includes(item.description.toLowerCase()), `homepage does not show the ${item.name} description`);
   }
+  assert.match(styles, /url\("assets\/menu\/chicken-karahi\.jpg"\)/);
+  assert.doesNotMatch(html, /data-order-item=|id="checkout-form"|id="cart-list"/);
 });
 
 test("the ordering menu uses ARLA-provided photos only and leaves unmatched dishes photo-free", async () => {
@@ -143,7 +148,7 @@ test("the ordering menu uses ARLA-provided photos only and leaves unmatched dish
   assert.match(html, /<link rel="canonical" href="https:\/\/www\.thearla\.com\/menu\.html">/);
   assert.match(html, /<title>ARLA Café — Menu &amp; Ordering<\/title>/);
   assert.match(html, /name="description" content="Explore the ARLA Café menu in Gaithersburg, Maryland/);
-  assert.match(home, /<title>ARLA Café \| Coffee, Menu &amp; Online Ordering<\/title>/);
+  assert.match(home, /<title>ARLA Café \| Pakistani Hospitality in Gaithersburg<\/title>/);
   assert.match(home, /<link rel="canonical" href="https:\/\/www\.thearla\.com\/">/);
   assert.doesNotMatch(html, /class="ordering-hero"|Welcome to ARLA|Good food,/);
   assert.doesNotMatch(html, /name="fulfillment"/);
@@ -189,12 +194,6 @@ test("the ordering menu uses ARLA-provided photos only and leaves unmatched dish
     (await readdir(new URL("../assets/menu/", import.meta.url))).filter((file) => file.endsWith(".jpg")).sort(),
     menu.filter(({ image }) => image).map(({ id }) => `${id}.jpg`).sort(),
   );
-  for (const id of ["chicken-biryani", "beef-pulao", "chicken-burger", "pasta"]) {
-    assert.ok(home.includes(`src="assets/menu/${id}.jpg"`), `${id} featured image matches its dish`);
-  }
-  for (const id of ["beef-biryani", "chicken-karahi", "achar-gosht", "nihari"]) {
-    assert.ok(home.includes(`src="assets/menu/${id}.jpg"`), `${id} gallery photo matches its dish`);
-  }
   assert.equal([...credits.matchAll(/<li><strong>/g)].length, providedPhotoIds.length);
   for (const item of menu.filter(({ image }) => image)) {
     const name = item.name.replace(/ \([^)]*\)$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -205,7 +204,6 @@ test("the ordering menu uses ARLA-provided photos only and leaves unmatched dish
   assert.doesNotMatch(styles, /images\.unsplash\.com/);
   assert.doesNotMatch(credits, /wikimedia|unsplash|commons/i);
   assert.ok(imagePages.every((page) => !/images\.unsplash\.com|wikimedia/i.test(page)));
-  assert.match(home, /Photos shown were provided by ARLA/);
   assert.match(html, /Items without a supplied photo are shown without one/);
   assert.match(html, /href="menu-photo-credits\.html"/);
 });
